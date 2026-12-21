@@ -33,6 +33,12 @@ def validate(entry: str) -> str:
         raise ValueError("entry must be a single line, no line breaks")
     if entry != entry.strip():
         raise ValueError("entry must not have leading/trailing whitespace")
+    if any(ord(char) < 32 or ord(char) == 127 for char in entry):
+        raise ValueError("entry must not contain control characters")
+    if "  " in entry:
+        raise ValueError("entry must not contain double spaces")
+    if not entry[-1] in ".!?":
+        raise ValueError("entry must end with terminal punctuation")
     return entry
 
 
@@ -43,9 +49,15 @@ def output_dir() -> Path:
     return out_dir
 
 
+def write_entry(entry: str, out_dir: Path) -> Path:
+    """Write the validated entry as one line and return its path."""
+    path = out_dir / "entry.txt"
+    path.write_text(validate(entry) + "\n", encoding="utf-8")
+    return path
+
+
 def main() -> None:
-    entry = validate(ENTRY)
-    (output_dir() / "entry.txt").write_text(entry + "\n", encoding="utf-8")
+    write_entry(ENTRY, output_dir())
 
 
 if __name__ == "__main__":
